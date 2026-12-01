@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>3-Minute Arithmetic Sprint (50Q / 5,000 Bank)</title>
+<title>5-Minute Arithmetic Sprint (50Q / 5,000 Bank)</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -244,14 +244,20 @@
     font-weight: 700;
   }
   .empty-state { color: var(--muted); font-size: 0.88rem; padding: 12px 0; }
+  .dash-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .dash-link:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
 <div class="container">
   <header>
     <div>
-      <h1>3-Minute Arithmetic Sprint</h1>
-      <div class="subtitle">50 non-repeating questions drawn from a deterministic 5,000-question bank · Win requires all 50Q + ≥80% accuracy within 3:00</div>
+      <h1>5-Minute Arithmetic Sprint</h1>
+      <div class="subtitle">50 non-repeating questions drawn from a deterministic 5,000-question bank · Win requires all 50Q + ≥80% accuracy within 5:00</div>
     </div>
     <div class="profile-bar">
       <select id="profileSelect" aria-label="Select Player Profile"></select>
@@ -265,7 +271,7 @@
       <div class="stats-row">
         <div class="stat-box">
           <div class="stat-label">Time Left</div>
-          <div id="timerDisplay" class="stat-val">03:00</div>
+          <div id="timerDisplay" class="stat-val">05:00</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Question</div>
@@ -330,7 +336,7 @@
       <div id="summaryCard" class="summary-box" style="display:none;"></div>
 
       <div class="rule-note">
-        <strong>Win Rule:</strong> Complete all <strong>50 questions</strong> within <strong>3:00 (180s)</strong> with at least <strong>80% accuracy</strong> (40+ correct out of 50) to earn <strong>+1 Win</strong> on the leaderboard.
+        <strong>Win Rule:</strong> Complete all <strong>50 questions</strong> within <strong>5:00 (300s)</strong> with at least <strong>80% accuracy</strong> (40+ correct out of 50) to earn <strong>+1 Win</strong> on the leaderboard. Finished sprint durations are automatically logged for <a class="dash-link" href="./sprint_dashboard.html">sprint_dashboard.html</a>.
       </div>
     </section>
 
@@ -365,10 +371,11 @@
 <script>
 (function () {
   const TOTAL_QUESTIONS = 50;
-  const SPRINT_SECONDS = 180;
+  const SPRINT_SECONDS = 300;
   const BANK_SIZE = 5000;
   const WIN_ACCURACY_MIN = 0.8;
   const STORAGE_KEY = "arithmetic_sprint_profiles_v2";
+  const TELEMETRY_KEY = "arithmetic_sprint_telemetry_v1";
 
   const BANK = [];
   for (let i = 0; i < BANK_SIZE; i++) {
@@ -464,6 +471,31 @@
           "Player 1": { name: "Player 1", wins: 0, clears50: 0, sprints: 0, bestAcc: 0, bestTimeSec: null }
         }
       };
+    }
+  }
+
+  function loadTelemetry() {
+    try {
+      const raw = localStorage.getItem(TELEMETRY_KEY);
+      if (!raw) return { sessions: [] };
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.sessions)) return { sessions: [] };
+      return parsed;
+    } catch (_) {
+      return { sessions: [] };
+    }
+  }
+
+  function recordSprintSession(entry) {
+    try {
+      const telemetry = loadTelemetry();
+      telemetry.sessions.push(entry);
+      if (telemetry.sessions.length > 500) {
+        telemetry.sessions = telemetry.sessions.slice(-500);
+      }
+      localStorage.setItem(TELEMETRY_KEY, JSON.stringify(telemetry));
+    } catch (_) {
+      // Ignore storage quota errors
     }
   }
 
@@ -640,14 +672,14 @@
     }
     const statusLine = result.won
       ? `<span class="ok">WIN AWARDED (+1)</span> — Completed all 50 questions in ${result.elapsedSec}s with ${result.accuracyPct}% accuracy.`
-      : `<span class="err">NO WIN</span> — Needs all 50 questions answered within 3:00 and ≥80% accuracy (Completed: ${result.answered}/50, Accuracy: ${result.accuracyPct}%).`;
+      : `<span class="err">NO WIN</span> — Needs all 50 questions answered within 5:00 and ≥80% accuracy (Completed: ${result.answered}/50, Accuracy: ${result.accuracyPct}%).`;
 
     dom.summaryCard.style.display = "grid";
     dom.summaryCard.innerHTML = `
       <div style="font-weight:700; font-size:1rem;">Sprint Summary · ${result.playerName}</div>
       <div>${statusLine}</div>
       <div style="font-size:0.88rem; color:var(--muted);">
-        Correct: <strong>${result.correct}</strong> / ${result.answered} attempted (${TOTAL_QUESTIONS} total in sprint) · Time Used: <strong>${result.elapsedSec}s</strong> / 180s
+        Correct: <strong>${result.correct}</strong> / ${result.answered} attempted (${TOTAL_QUESTIONS} total in sprint) · Time Used: <strong>${result.elapsedSec}s</strong> / ${SPRINT_SECONDS}s
       </div>
     `;
   }
@@ -686,6 +718,17 @@
     }
     saveStore();
 
+    recordSprintSession({
+      timestamp: new Date().toISOString(),
+      playerName: player.name,
+      elapsedSec,
+      answered: sprint.answered,
+      correct: sprint.correct,
+      accuracyPct,
+      won,
+      reason
+    });
+
     sprint.lastResult = {
       playerName: player.name,
       answered: sprint.answered,
@@ -709,10 +752,10 @@
     renderSummaryCard(sprint.lastResult);
     setFeedback(
       won
-        ? `Win recorded for ${player.name}!`
+        ? `Win recorded for ${player.name}! (${elapsedSec}s logged)`
         : reason === "stopped"
-        ? "Sprint stopped early."
-        : "Time is up! Start another 3-minute sprint when ready.",
+        ? `Sprint stopped early (${elapsedSec}s logged).`
+        : `Time is up! (${elapsedSec}s logged)`,
       won ? "ok" : "info"
     );
   }
