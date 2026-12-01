@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3-Minute Arithmetic Sprint (50Q / 5,000 Bank)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-2: #0b1220;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #22c55e;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --border: rgba(148, 163, 184, 0.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: grid;
+    gap: 18px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: rgba(30, 41, 59, 0.88);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 20px;
+  }
+  h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+  .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+  .profile-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  input, select, button {
+    font: inherit;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    background: var(--card-2);
+    color: var(--text);
+  }
+  button {
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+  }
+  button:hover { opacity: 0.94; }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: transparent;
+  }
+  .btn-success {
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    border-color: transparent;
+  }
+  .btn-warn {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #fde68a;
+  }
+  .btn-ghost {
+    background: rgba(15, 23, 42, 0.7);
+  }
+  .grid-main {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 820px) {
+    .grid-main { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    display: grid;
+    gap: 14px;
+  }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 560px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+  }
+  .stat-box {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .stat-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat-val { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
+  .timer-urgent { color: var(--danger); }
+  .progress-wrap {
+    background: var(--card-2);
+    border-radius: 999px;
+    height: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #22c55e);
+    transition: width 0.2s ease;
+  }
+  .ops-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .op-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  .op-chip input { width: auto; margin: 0; accent-color: var(--accent); }
+  .arena {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    text-align: center;
+    display: grid;
+    gap: 14px;
+  }
+  .bank-meta {
+    font-size: 0.8rem;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .question-text {
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .answer-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .answer-input {
+    width: 170px;
+    text-align: center;
+    font-size: 1.35rem;
+    font-weight: 700;
+    padding: 10px 14px;
+  }
+  .feedback {
+    min-height: 22px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .ok { color: var(--accent-2); }
+  .err { color: var(--danger); }
+  .info { color: var(--accent); }
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-width: 270px;
+    margin: 0 auto;
+  }
+  .numpad button {
+    padding: 10px;
+    font-size: 1.05rem;
+    background: rgba(30, 41, 59, 0.95);
+  }
+  .summary-box {
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 14px;
+    padding: 16px;
+    display: grid;
+    gap: 10px;
+  }
+  .rule-note {
+    font-size: 0.82rem;
+    color: var(--muted);
+    background: rgba(15, 23, 42, 0.65);
+    border-left: 3px solid var(--accent);
+    padding: 10px 12px;
+    border-radius: 8px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  th, td {
+    padding: 9px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .badge-win {
+    background: rgba(34, 197, 94, 0.16);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+  .empty-state { color: var(--muted); font-size: 0.88rem; padding: 12px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>3-Minute Arithmetic Sprint</h1>
+      <div class="subtitle">50 non-repeating questions drawn from a deterministic 5,000-question bank · Win requires all 50Q + ≥80% accuracy within 3:00</div>
+    </div>
+    <div class="profile-bar">
+      <select id="profileSelect" aria-label="Select Player Profile"></select>
+      <input id="newPlayerInput" type="text" placeholder="Player name" maxlength="24" style="width: 145px;" />
+      <button id="addPlayerBtn" class="btn-primary" type="button">Add / Switch</button>
+    </div>
+  </header>
+
+  <div class="grid-main">
+    <section class="card">
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-label">Time Left</div>
+          <div id="timerDisplay" class="stat-val">03:00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Question</div>
+          <div id="qProgressDisplay" class="stat-val">0 / 50</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Correct</div>
+          <div id="correctDisplay" class="stat-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Accuracy</div>
+          <div id="accuracyDisplay" class="stat-val">0%</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap" aria-hidden="true">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+
+      <div class="ops-row">
+        <span style="font-size:0.84rem; color:var(--muted);">Operations:</span>
+        <label class="op-chip"><input type="checkbox" class="op-toggle" value="+" checked /> Addition (+)</label>
+        <label class="op-chip"><input type="checkbox" class="op-toggle" value="-" checked /> Subtraction (-)</label>
+        <label class="op-chip"><input type="checkbox" class="op-toggle" value="*" checked /> Multiplication (×)</label>
+        <label class="op-chip"><input type="checkbox" class="op-toggle" value="/" checked /> Division (÷)</label>
+      </div>
+
+      <div class="arena">
+        <div class="bank-meta">
+          <span id="activePlayerLabel">Player: Guest</span>
+          <span id="bankIdLabel">Bank ID: #— / 5,000</span>
+        </div>
+
+        <div id="questionDisplay" class="question-text">Ready for 50 Questions</div>
+
+        <div class="answer-row">
+          <input id="answerInput" class="answer-input" type="text" inputmode="numeric" autocomplete="off" placeholder="Answer" disabled />
+          <button id="submitBtn" class="btn-success" type="button" disabled>Submit</button>
+          <button id="skipBtn" class="btn-warn" type="button" disabled>Skip</button>
+          <button id="startBtn" class="btn-primary" type="button">Start Sprint</button>
+          <button id="resetSprintBtn" class="btn-ghost" type="button" disabled>Stop</button>
+        </div>
+
+        <div id="feedbackDisplay" class="feedback info">Press Start Sprint to draw 50 questions from the 5,000-question bank.</div>
+
+        <div class="numpad" aria-label="Numeric Keypad">
+          <button type="button" class="pad-key" data-key="7">7</button>
+          <button type="button" class="pad-key" data-key="8">8</button>
+          <button type="button" class="pad-key" data-key="9">9</button>
+          <button type="button" class="pad-key" data-key="4">4</button>
+          <button type="button" class="pad-key" data-key="5">5</button>
+          <button type="button" class="pad-key" data-key="6">6</button>
+          <button type="button" class="pad-key" data-key="1">1</button>
+          <button type="button" class="pad-key" data-key="2">2</button>
+          <button type="button" class="pad-key" data-key="3">3</button>
+          <button type="button" class="pad-key" data-key="-">+/-</button>
+          <button type="button" class="pad-key" data-key="0">0</button>
+          <button type="button" id="padClearBtn">Clear</button>
+        </div>
+      </div>
+
+      <div id="summaryCard" class="summary-box" style="display:none;"></div>
+
+      <div class="rule-note">
+        <strong>Win Rule:</strong> Complete all <strong>50 questions</strong> within <strong>3:00 (180s)</strong> with at least <strong>80% accuracy</strong> (40+ correct out of 50) to earn <strong>+1 Win</strong> on the leaderboard.
+      </div>
+    </section>
+
+    <aside class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div>
+          <h2 style="font-size:1.08rem;">Leaderboard & Win Counter</h2>
+          <div class="subtitle">Saved locally in this browser (localStorage)</div>
+        </div>
+        <button id="clearBoardBtn" class="btn-ghost" type="button" style="font-size:0.8rem; padding:6px 10px;">Reset Data</button>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player</th>
+              <th>Wins</th>
+              <th>50Q Clears</th>
+              <th>Best Acc</th>
+              <th>Best Time</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody"></tbody>
+        </table>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  const TOTAL_QUESTIONS = 50;
+  const SPRINT_SECONDS = 180;
+  const BANK_SIZE = 5000;
+  const WIN_ACCURACY_MIN = 0.8;
+  const STORAGE_KEY = "arithmetic_sprint_profiles_v2";
+
+  const BANK = [];
+  for (let i = 0; i < BANK_SIZE; i++) {
+    const seed = (i * 2654435761 + 1013904223) >>> 0;
+    const opIndex = i % 4;
+    let prompt = "";
+    let answer = 0;
+    let op = "+";
+
+    if (opIndex === 0) {
+      op = "+";
+      const a = (seed % 89) + 11;
+      const b = ((seed >>> 8) % 89) + 11;
+      prompt = `${a} + ${b}`;
+      answer = a + b;
+    } else if (opIndex === 1) {
+      op = "-";
+      const a = (seed % 90) + 25;
+      const b = ((seed >>> 8) % (a - 5)) + 5;
+      prompt = `${a} - ${b}`;
+      answer = a - b;
+    } else if (opIndex === 2) {
+      op = "*";
+      const a = (seed % 14) + 2;
+      const b = ((seed >>> 8) % 14) + 2;
+      prompt = `${a} × ${b}`;
+      answer = a * b;
+    } else {
+      op = "/";
+      const divisor = (seed % 11) + 2;
+      const quotient = ((seed >>> 8) % 15) + 2;
+      const dividend = divisor * quotient;
+      prompt = `${dividend} ÷ ${divisor}`;
+      answer = quotient;
+    }
+
+    BANK.push({ id: i + 1, op, prompt, answer });
+  }
+
+  const dom = {};
+  function refreshDomRefs() {
+    dom.profileSelect = document.getElementById("profileSelect");
+    dom.newPlayerInput = document.getElementById("newPlayerInput");
+    dom.addPlayerBtn = document.getElementById("addPlayerBtn");
+    dom.timerDisplay = document.getElementById("timerDisplay");
+    dom.qProgressDisplay = document.getElementById("qProgressDisplay");
+    dom.correctDisplay = document.getElementById("correctDisplay");
+    dom.accuracyDisplay = document.getElementById("accuracyDisplay");
+    dom.progressBar = document.getElementById("progressBar");
+    dom.activePlayerLabel = document.getElementById("activePlayerLabel");
+    dom.bankIdLabel = document.getElementById("bankIdLabel");
+    dom.questionDisplay = document.getElementById("questionDisplay");
+    dom.answerInput = document.getElementById("answerInput");
+    dom.submitBtn = document.getElementById("submitBtn");
+    dom.skipBtn = document.getElementById("skipBtn");
+    dom.startBtn = document.getElementById("startBtn");
+    dom.resetSprintBtn = document.getElementById("resetSprintBtn");
+    dom.feedbackDisplay = document.getElementById("feedbackDisplay");
+    dom.summaryCard = document.getElementById("summaryCard");
+    dom.leaderboardBody = document.getElementById("leaderboardBody");
+    dom.clearBoardBtn = document.getElementById("clearBoardBtn");
+    dom.padClearBtn = document.getElementById("padClearBtn");
+    dom.opToggles = Array.from(document.querySelectorAll(".op-toggle"));
+    dom.padKeys = Array.from(document.querySelectorAll(".pad-key"));
+  }
+
+  function onSafe(el, eventName, handler) {
+    if (el && typeof el.addEventListener === "function") {
+      el.addEventListener(eventName, handler);
+    }
+  }
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return {
+          activeName: "Player 1",
+          players: {
+            "Player 1": { name: "Player 1", wins: 0, clears50: 0, sprints: 0, bestAcc: 0, bestTimeSec: null }
+          }
+        };
+      }
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || !parsed.players) {
+        throw new Error("Invalid store shape");
+      }
+      return parsed;
+    } catch (_) {
+      return {
+        activeName: "Player 1",
+        players: {
+          "Player 1": { name: "Player 1", wins: 0, clears50: 0, sprints: 0, bestAcc: 0, bestTimeSec: null }
+        }
+      };
+    }
+  }
+
+  let store = loadStore();
+  let sprint = {
+    active: false,
+    timeLeft: SPRINT_SECONDS,
+    intervalId: null,
+    questions: [],
+    index: 0,
+    correct: 0,
+    answered: 0,
+    lastResult: null
+  };
+
+  function saveStore() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    } catch (_) {
+      // Ignore storage quota errors
+    }
+  }
+
+  function ensurePlayer(rawName) {
+    const clean = String(rawName || "").trim().replace(/\s+/g, " ").slice(0, 24);
+    const name = clean || "Player 1";
+    if (!store.players[name]) {
+      store.players[name] = {
+        name,
+        wins: 0,
+        clears50: 0,
+        sprints: 0,
+        bestAcc: 0,
+        bestTimeSec: null
+      };
+    }
+    store.activeName = name;
+    saveStore();
+    return store.players[name];
+  }
+
+  function getActivePlayer() {
+    return ensurePlayer(store.activeName);
+  }
+
+  function formatClock(sec) {
+    const safeSec = Math.max(0, Math.floor(sec));
+    const m = String(Math.floor(safeSec / 60)).padStart(2, "0");
+    const s = String(safeSec % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
+
+  function selectedOps() {
+    const ops = dom.opToggles.filter((cb) => cb.checked).map((cb) => cb.value);
+    return ops.length > 0 ? ops : ["+", "-", "*", "/"];
+  }
+
+  function pickFiftyFromBank() {
+    const allowed = new Set(selectedOps());
+    const pool = BANK.filter((q) => allowed.has(q.op));
+    const source = pool.length >= TOTAL_QUESTIONS ? pool : BANK;
+    const copy = source.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy.slice(0, TOTAL_QUESTIONS);
+  }
+
+  function setFeedback(msg, tone) {
+    if (!dom.feedbackDisplay) return;
+    dom.feedbackDisplay.textContent = msg;
+    dom.feedbackDisplay.className = `feedback ${tone || "info"}`;
+  }
+
+  function renderProfileBar() {
+    const active = getActivePlayer();
+    if (dom.activePlayerLabel) {
+      dom.activePlayerLabel.textContent = `Player: ${active.name} (Wins: ${active.wins})`;
+    }
+    if (dom.profileSelect) {
+      const names = Object.keys(store.players);
+      dom.profileSelect.innerHTML = "";
+      names.forEach((n) => {
+        const opt = document.createElement("option");
+        opt.value = n;
+        opt.textContent = n;
+        if (n === active.name) opt.selected = true;
+        dom.profileSelect.appendChild(opt);
+      });
+    }
+  }
+
+  function renderLeaderboard() {
+    if (!dom.leaderboardBody) return;
+    const list = Object.values(store.players).sort((a, b) => {
+      if (b.wins !== a.wins) return b.wins - a.wins;
+      if (b.clears50 !== a.clears50) return b.clears50 - a.clears50;
+      if (b.bestAcc !== a.bestAcc) return b.bestAcc - a.bestAcc;
+      const aTime = a.bestTimeSec == null ? Infinity : a.bestTimeSec;
+      const bTime = b.bestTimeSec == null ? Infinity : b.bestTimeSec;
+      return aTime - bTime;
+    });
+
+    if (list.length === 0) {
+      dom.leaderboardBody.innerHTML = `<tr><td colspan="6" class="empty-state">No players yet.</td></tr>`;
+      return;
+    }
+
+    dom.leaderboardBody.innerHTML = list
+      .map((p, idx) => {
+        const timeText = p.bestTimeSec == null ? "—" : `${p.bestTimeSec}s`;
+        const winBadge = p.wins > 0 ? `<span class="badge-win">${p.wins}</span>` : `${p.wins}`;
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td><strong>${p.name}</strong></td>
+          <td>${winBadge}</td>
+          <td>${p.clears50}</td>
+          <td>${p.bestAcc}%</td>
+          <td>${timeText}</td>
+        </tr>`;
+      })
+      .join("");
+  }
+
+  function renderSprintHUD() {
+    if (dom.timerDisplay) {
+      dom.timerDisplay.textContent = formatClock(sprint.timeLeft);
+      dom.timerDisplay.className = sprint.timeLeft <= 20 && sprint.active ? "stat-val timer-urgent" : "stat-val";
+    }
+    const shownQ = sprint.active ? Math.min(sprint.index + 1, TOTAL_QUESTIONS) : sprint.answered;
+    if (dom.qProgressDisplay) {
+      dom.qProgressDisplay.textContent = `${shownQ} / ${TOTAL_QUESTIONS}`;
+    }
+    if (dom.correctDisplay) {
+      dom.correctDisplay.textContent = String(sprint.correct);
+    }
+    const acc = sprint.answered > 0 ? Math.round((sprint.correct / sprint.answered) * 100) : 0;
+    if (dom.accuracyDisplay) {
+      dom.accuracyDisplay.textContent = `${acc}%`;
+    }
+    if (dom.progressBar) {
+      const pct = Math.round((sprint.answered / TOTAL_QUESTIONS) * 100);
+      dom.progressBar.style.width = `${pct}%`;
+    }
+
+    if (sprint.active && sprint.questions[sprint.index]) {
+      const q = sprint.questions[sprint.index];
+      if (dom.questionDisplay) dom.questionDisplay.textContent = `${q.prompt} = ?`;
+      if (dom.bankIdLabel) dom.bankIdLabel.textContent = `Bank ID: #${q.id} / ${BANK_SIZE} · Q${sprint.index + 1}`;
+      if (dom.answerInput) dom.answerInput.disabled = false;
+      if (dom.submitBtn) dom.submitBtn.disabled = false;
+      if (dom.skipBtn) dom.skipBtn.disabled = false;
+      if (dom.startBtn) dom.startBtn.disabled = true;
+      if (dom.resetSprintBtn) dom.resetSprintBtn.disabled = false;
+    } else {
+      if (dom.bankIdLabel) dom.bankIdLabel.textContent = `Bank ID: #— / ${BANK_SIZE}`;
+      if (dom.answerInput) dom.answerInput.disabled = true;
+      if (dom.submitBtn) dom.submitBtn.disabled = true;
+      if (dom.skipBtn) dom.skipBtn.disabled = true;
+      if (dom.startBtn) dom.startBtn.disabled = false;
+      if (dom.resetSprintBtn) dom.resetSprintBtn.disabled = true;
+    }
+  }
+
+  function renderSummaryCard(result) {
+    if (!dom.summaryCard) return;
+    if (!result) {
+      dom.summaryCard.style.display = "none";
+      dom.summaryCard.innerHTML = "";
+      return;
+    }
+    const statusLine = result.won
+      ? `<span class="ok">WIN AWARDED (+1)</span> — Completed all 50 questions in ${result.elapsedSec}s with ${result.accuracyPct}% accuracy.`
+      : `<span class="err">NO WIN</span> — Needs all 50 questions answered within 3:00 and ≥80% accuracy (Completed: ${result.answered}/50, Accuracy: ${result.accuracyPct}%).`;
+
+    dom.summaryCard.style.display = "grid";
+    dom.summaryCard.innerHTML = `
+      <div style="font-weight:700; font-size:1rem;">Sprint Summary · ${result.playerName}</div>
+      <div>${statusLine}</div>
+      <div style="font-size:0.88rem; color:var(--muted);">
+        Correct: <strong>${result.correct}</strong> / ${result.answered} attempted (${TOTAL_QUESTIONS} total in sprint) · Time Used: <strong>${result.elapsedSec}s</strong> / 180s
+      </div>
+    `;
+  }
+
+  function stopTimer() {
+    if (sprint.intervalId !== null) {
+      clearInterval(sprint.intervalId);
+      sprint.intervalId = null;
+    }
+  }
+
+  function finishSprint(reason) {
+    if (!sprint.active && sprint.lastResult) return;
+    sprint.active = false;
+    stopTimer();
+
+    const elapsedSec = Math.min(SPRINT_SECONDS, Math.max(1, SPRINT_SECONDS - sprint.timeLeft));
+    const completedAll50 = sprint.answered >= TOTAL_QUESTIONS;
+    const accuracyRatio = sprint.answered > 0 ? sprint.correct / sprint.answered : 0;
+    const accuracyPct = Math.round(accuracyRatio * 100);
+    const won = completedAll50 && accuracyRatio >= WIN_ACCURACY_MIN;
+
+    const player = getActivePlayer();
+    player.sprints += 1;
+    if (accuracyPct > player.bestAcc) {
+      player.bestAcc = accuracyPct;
+    }
+    if (completedAll50) {
+      player.clears50 += 1;
+      if (player.bestTimeSec == null || elapsedSec < player.bestTimeSec) {
+        player.bestTimeSec = elapsedSec;
+      }
+    }
+    if (won) {
+      player.wins += 1;
+    }
+    saveStore();
+
+    sprint.lastResult = {
+      playerName: player.name,
+      answered: sprint.answered,
+      correct: sprint.correct,
+      accuracyPct,
+      elapsedSec,
+      won,
+      reason
+    };
+
+    if (dom.questionDisplay) {
+      dom.questionDisplay.textContent = won ? "Sprint Won!" : "Sprint Finished";
+    }
+    if (dom.answerInput) {
+      dom.answerInput.value = "";
+    }
+
+    renderProfileBar();
+    renderLeaderboard();
+    renderSprintHUD();
+    renderSummaryCard(sprint.lastResult);
+    setFeedback(
+      won
+        ? `Win recorded for ${player.name}!`
+        : reason === "stopped"
+        ? "Sprint stopped early."
+        : "Time is up! Start another 3-minute sprint when ready.",
+      won ? "ok" : "info"
+    );
+  }
+
+  function startSprint() {
+    stopTimer();
+    sprint = {
+      active: true,
+      timeLeft: SPRINT_SECONDS,
+      intervalId: null,
+      questions: pickFiftyFromBank(),
+      index: 0,
+      correct: 0,
+      answered: 0,
+      lastResult: null
+    };
+    renderSummaryCard(null);
+    renderSprintHUD();
+    setFeedback("Sprint started! Type your answer and press Enter or Submit.", "info");
+    if (dom.answerInput) {
+      dom.answerInput.value = "";
+      dom.answerInput.focus();
+    }
+
+    sprint.intervalId = setInterval(() => {
+      if (!sprint.active) {
+        stopTimer();
+        return;
+      }
+      sprint.timeLeft -= 1;
+      if (sprint.timeLeft <= 0) {
+        sprint.timeLeft = 0;
+        renderSprintHUD();
+        finishSprint("timeout");
+      } else {
+        renderSprintHUD();
+      }
+    }, 1000);
+  }
+
+  function advanceQuestion() {
+    sprint.index += 1;
+    if (dom.answerInput) {
+      dom.answerInput.value = "";
+      dom.answerInput.focus();
+    }
+    if (sprint.index >= TOTAL_QUESTIONS) {
+      finishSprint("completed_50");
+    } else {
+      renderSprintHUD();
+    }
+  }
+
+  function submitAnswer() {
+    if (!sprint.active) return;
+    const current = sprint.questions[sprint.index];
+    if (!current || !dom.answerInput) return;
+
+    const rawVal = dom.answerInput.value.trim();
+    if (rawVal === "" || rawVal === "-") {
+      setFeedback("Enter a number first or click Skip.", "err");
+      return;
+    }
+    const parsed = Number(rawVal);
+    if (!Number.isFinite(parsed)) {
+      setFeedback("Please enter a valid integer.", "err");
+      return;
+    }
+
+    sprint.answered += 1;
+    if (parsed === current.answer) {
+      sprint.correct += 1;
+      setFeedback(`Correct! (${current.prompt} = ${current.answer})`, "ok");
+    } else {
+      setFeedback(`Not quite: ${current.prompt} = ${current.answer}`, "err");
+    }
+    advanceQuestion();
+  }
+
+  function skipQuestion() {
+    if (!sprint.active) return;
+    const current = sprint.questions[sprint.index];
+    sprint.answered += 1;
+    setFeedback(`Skipped (${current ? `${current.prompt} = ${current.answer}` : "Q"})`, "info");
+    advanceQuestion();
+  }
+
+  function bindEvents() {
+    onSafe(dom.addPlayerBtn, "click", () => {
+      const typed = dom.newPlayerInput ? dom.newPlayerInput.value : "";
+      if (typed && typed.trim()) {
+        ensurePlayer(typed);
+        dom.newPlayerInput.value = "";
+      } else if (dom.profileSelect) {
+        ensurePlayer(dom.profileSelect.value);
+      }
+      renderProfileBar();
+      renderLeaderboard();
+    });
+
+    onSafe(dom.profileSelect, "change", () => {
+      if (dom.profileSelect) {
+        ensurePlayer(dom.profileSelect.value);
+        renderProfileBar();
+        renderLeaderboard();
+      }
+    });
+
+    onSafe(dom.startBtn, "click", startSprint);
+    onSafe(dom.submitBtn, "click", submitAnswer);
+    onSafe(dom.skipBtn, "click", skipQuestion);
+    onSafe(dom.resetSprintBtn, "click", () => finishSprint("stopped"));
+
+    onSafe(dom.answerInput, "keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitAnswer();
+      }
+    });
+
+    dom.padKeys.forEach((btn) => {
+      onSafe(btn, "click", () => {
+        if (!sprint.active || !dom.answerInput) return;
+        const k = btn.getAttribute("data-key");
+        if (!k) return;
+        if (k === "-") {
+          if (dom.answerInput.value.startsWith("-")) {
+            dom.answerInput.value = dom.answerInput.value.slice(1);
+          } else {
+            dom.answerInput.value = "-" + dom.answerInput.value;
+          }
+        } else {
+          dom.answerInput.value += k;
+        }
+        dom.answerInput.focus();
+      });
+    });
+
+    onSafe(dom.padClearBtn, "click", () => {
+      if (!dom.answerInput) return;
+      dom.answerInput.value = "";
+      dom.answerInput.focus();
+    });
+
+    onSafe(dom.clearBoardBtn, "click", () => {
+      stopTimer();
+      sprint.active = false;
+      sprint.lastResult = null;
+      store = {
+        activeName: "Player 1",
+        players: {
+          "Player 1": { name: "Player 1", wins: 0, clears50: 0, sprints: 0, bestAcc: 0, bestTimeSec: null }
+        }
+      };
+      saveStore();
+      renderSummaryCard(null);
+      renderProfileBar();
+      renderLeaderboard();
+      renderSprintHUD();
+      setFeedback("Leaderboard and profiles reset.", "info");
+    });
+  }
+
+  function initApp() {
+    try {
+      refreshDomRefs();
+      ensurePlayer(store.activeName);
+      bindEvents();
+      renderProfileBar();
+      renderLeaderboard();
+      renderSprintHUD();
+    } catch (err) {
+      if (dom.feedbackDisplay) {
+        dom.feedbackDisplay.textContent = "Initialization error: " + (err && err.message ? err.message : String(err));
+        dom.feedbackDisplay.className = "feedback err";
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initApp, { once: true });
+  } else {
+    initApp();
+  }
+})();
+</script>
+</body>
+</html>
